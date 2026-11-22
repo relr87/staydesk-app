@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2L1jQyHMtpugh5bRXDbiA3MbL5JWjD2Jnp5yaXeVYqE=' 'sha256-kFrnSrsuz1sztfbtWNquUwztqgkOcNkkf5ZQke3uGIM=' 'sha256-VeNjQIIErwGFXPTEsE3+7zuR/xtBFjxlVC3X+hA51Og=' 'sha256-AXh6+h7NzuzcZaSeILpbEz4r8Bnhzi/LhhJzRVXdBu4=' 'sha256-/L84WQdVtrFl1TyyRkE1OkfznywM/vFJcXoCoy4o2xc='; style-src 'self' 'unsafe-inline'; style-src-elem 'sha256-iqRcH+eNNgRY2vhoc0bqxAy6fk0VA+Pn8OKeDnOTh/Y=' 'sha256-xyxJHhG7LYcRt9x31p/pVtumeSQT+9FYzPOYZVSh9iM='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://oztadhzdxeftzgpipgso.supabase.co https://jamailgolmlcyblzduqe.supabase.co; manifest-src 'self' blob:; worker-src 'self'; media-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2L1jQyHMtpugh5bRXDbiA3MbL5JWjD2Jnp5yaXeVYqE=' 'sha256-kFrnSrsuz1sztfbtWNquUwztqgkOcNkkf5ZQke3uGIM=' 'sha256-VeNjQIIErwGFXPTEsE3+7zuR/xtBFjxlVC3X+hA51Og=' 'sha256-AXh6+h7NzuzcZaSeILpbEz4r8Bnhzi/LhhJzRVXdBu4=' 'sha256-GNxxpotMCp/ZoduKSnbqMYmD6xCwXQNrMJTWp/wc/o8='; style-src 'self' 'unsafe-inline'; style-src-elem 'sha256-iqRcH+eNNgRY2vhoc0bqxAy6fk0VA+Pn8OKeDnOTh/Y=' 'sha256-xyxJHhG7LYcRt9x31p/pVtumeSQT+9FYzPOYZVSh9iM='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://oztadhzdxeftzgpipgso.supabase.co https://jamailgolmlcyblzduqe.supabase.co; manifest-src 'self' blob:; worker-src 'self'; media-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3F6FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1322" media="(prefers-color-scheme: dark)">
@@ -2994,7 +2994,7 @@ if(HP){Object.keys(HKN).forEach(k=>{delete HKN[k]});HP.staff.forEach(s=>{if(s.k=
 const RL={fd:'Recepción',hk:'Housekeeping',hkm:'Housekeeping Manager',hm:'Houseman',rn:'Runner',eng:'Ingeniería',sup:'Gerencia'};
 const ALL=['t-dash','t-hab','t-lle','t-hk','t-lf','t-team','t-eng','t-asi','t-log'];
 const PXMAIN=['t-inh','t-dpt','t-all','t-av'],PXMORE=['t-dig','t-rcv','t-srch','t-arc','t-hac','t-shf','t-adp','t-aud'];
-const TABS={fd:['t-dash','t-hab','t-lle',...PXMAIN,'t-lf','t-ped','t-gc','t-fc','t-bk','t-asi',...PXMORE],hk:['t-hk','t-lf'],hkm:['t-hk','t-ped','t-lf','t-team','t-asg','t-staff','t-fc'],hm:['t-ped'],rn:['t-ped','t-gc'],eng:[...ALL,'t-fc','t-inh','t-dpt'],sup:[...ALL,...PXMAIN,'t-ped','t-gc','t-asg','t-staff','t-fc','t-bk','t-usr',...PXMORE]};
+const TABS={fd:['t-dash','t-hab','t-lle',...PXMAIN,'t-lf','t-ped','t-gc','t-fc','t-bk','t-asi',...PXMORE],hk:['t-hk','t-lf'],hkm:['t-hk','t-ped','t-lf','t-team','t-asg','t-staff','t-fc'],hm:['t-ped'],rn:['t-ped','t-gc'],eng:[...ALL.filter(x=>x!=='t-lf'&&x!=='t-team'),'t-fc','t-inh','t-dpt']   /* Ingeniería: sin Objetos perdidos ni el tablero del equipo de limpieza */,sup:[...ALL,...PXMAIN,'t-ped','t-gc','t-asg','t-staff','t-fc','t-bk','t-usr',...PXMORE]};
 /* ===== Modo operaciones (hoteles de marca): StayDesk trabaja al lado del PMS que exige la marca (OnQ, OPERA, HotelKey…).
    Sin reservaciones, cobros, caja ni auditoría (eso vive en el PMS); Recepción solo marca en el plano qué habitación se ocupa o se libera,
    y housekeeping, mantenimiento, pedidos, chats y personal funcionan igual. Se elige en Usuarios → Mi hotel. */
@@ -3298,7 +3298,10 @@ function reassign(i){
   if(r){a.pre=r.id;toast(`${a.n} pasa a la ${r.id} (${r.type}).`)}else toast('No hay habitación para reasignar.');all();
 }
 function renderDep(){$('#dep').innerHTML=rooms.filter(r=>r.dep&&r.status==='ocupada').map(r=>`<div class="row"><div><b>${r.id}</b> · ${esc(r.guest)}<small>${r.type}</small></div><button class="btn" data-co="${r.id}">Hacer check-out</button></div>`).join('')||'<p class="hint">No quedan salidas pendientes.</p>'}
-function renderLog(){$('#log').innerHTML=LOG.map(l=>`<div class="row"><div><b>${esc(l.h)}</b> · ${esc(l.u||'Sistema')}<small>${esc(l.t)}</small></div></div>`).join('')||'<p class="hint">Sin movimientos todavía.</p>'}
+/* Ingeniería ve en el Registro solo lo de su departamento: lo que hizo su gente y lo que trata de mantenimiento */
+const ENGRX=/mantenimiento|ingenier|fuera de servicio|reparaci|técnic|orden(es)? de trabajo/i;
+function logMine(l){if(!me||me.k!=='eng')return true;const id=String(l.u||'').split(' · ').pop(),u=USERS[id];return (u&&u.k==='eng')||ENGRX.test(l.t||'')}
+function renderLog(){$('#log').innerHTML=LOG.filter(logMine).map(l=>`<div class="row"><div><b>${esc(l.h)}</b> · ${esc(l.u||'Sistema')}<small>${esc(l.t)}</small></div></div>`).join('')||'<p class="hint">Sin movimientos todavía.</p>'}
 function showBrief(){
   rtSync(true);try{gcSync()}catch(e){oops(e)}
   /* se entra directo al sistema, sin la pantalla «Antes de empezar»: el saludo con el nombre sale en la animación de entrada (al reanudar, tbResume llama a go() por su cuenta) */
