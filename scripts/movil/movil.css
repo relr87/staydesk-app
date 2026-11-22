@@ -1,0 +1,90 @@
+/* StayDesk en el celular (v27): barra de pestañas abajo, panel inferior para filtrar, botón flotante para crear
+   y aviso con «Deshacer». Solo se activa en pantallas angostas (hasta 760 px) con alguien adentro (body.mv-on). */
+body.mv-on{--mv-bar:64px}
+body.mv-on nav[role="tablist"]{display:none}
+body.mv-on #app{padding-bottom:calc(var(--mv-bar) + 96px + env(safe-area-inset-bottom,0px))}
+
+/* ---- barra de pestañas ---- */
+.mv-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  min-height:var(--mv-bar);padding:4px max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--card,#fff) 92%,transparent);border-top:1px solid var(--line,#DCE3EE);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:0 -8px 24px -18px rgba(5,14,32,.5)}
+.mv-tabs[hidden]{display:none}
+.mv-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px 4px;
+  border:0;background:none;color:var(--mut,#4D5B72);font:600 11px/1.1 var(--fb,system-ui);letter-spacing:.01em;cursor:pointer;border-radius:14px;
+  -webkit-tap-highlight-color:transparent}
+.mv-tab svg{width:24px;height:24px;flex:none}
+.mv-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-tab .mv-pill{position:absolute;top:4px;left:50%;width:56px;height:30px;margin-left:-28px;border-radius:999px;z-index:-1;background:transparent;transition:background .2s}
+.mv-tab[aria-current="page"]{color:var(--acc,#1B4A8C)}
+.mv-tab[aria-current="page"] .mv-pill{background:color-mix(in srgb,var(--acc,#1B4A8C) 14%,transparent)}
+.mv-tab:focus-visible{outline:2px solid var(--acc,#1B4A8C);outline-offset:-2px}
+.mv-badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+  background:var(--mant,#B4232A);color:#fff;font:800 10px/1 var(--fb,system-ui);box-shadow:0 0 0 2px var(--card,#fff)}
+.mv-badge[hidden]{display:none}
+
+/* ---- botón flotante para crear ---- */
+.mv-fab{position:fixed;z-index:41;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--mv-bar) + 16px + env(safe-area-inset-bottom,0px));
+  width:58px;height:58px;border-radius:18px;border:0;display:grid;place-items:center;cursor:pointer;
+  background:var(--acc,#1B4A8C);color:#fff;box-shadow:0 14px 30px -10px rgba(5,14,32,.65),0 2px 6px rgba(5,14,32,.25);
+  transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.mv-fab svg{width:28px;height:28px}
+.mv-fab:active{transform:scale(.94)}
+.mv-fab:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px var(--acc,#1B4A8C)}
+.mv-fab[hidden]{display:none}
+/* el Chat Guest pasa a la izquierda para no tapar el botón de crear */
+body.mv-on .gwb{right:auto;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(var(--mv-bar) + 16px + env(safe-area-inset-bottom,0px));min-height:50px}
+
+/* ---- panel inferior (bottom sheet) ---- */
+.mv-scrim{position:fixed;inset:0;z-index:60;background:rgba(5,14,32,.42);opacity:0;transition:opacity .22s}
+.mv-scrim.on{opacity:1}
+.mv-sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:min(86vh,720px);display:flex;flex-direction:column;
+  background:var(--card,#fff);color:var(--ink,#0F1C30);border-radius:24px 24px 0 0;box-shadow:0 -18px 48px -12px rgba(5,14,32,.45);
+  padding:0 max(18px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+  transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.mv-sheet.on{transform:translateY(0)}
+.mv-grab{display:block;width:100%;padding:10px 0 6px;border:0;background:none;cursor:grab;touch-action:none}
+.mv-grab::before{content:"";display:block;width:40px;height:5px;margin:0 auto;border-radius:3px;background:var(--line,#DCE3EE)}
+.mv-sh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 12px}
+.mv-sh h2{margin:0;font:800 1.15rem var(--fh,system-ui)}
+.mv-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--line,#DCE3EE);background:none;color:var(--ink,#0F1C30);font-size:1.1rem;cursor:pointer}
+.mv-body{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding-bottom:6px}
+.mv-foot{display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--line,#DCE3EE);margin-top:8px}
+.mv-foot .btn{flex:1;min-height:48px}
+/* los filtros de Habitaciones dentro del panel: una columna cómoda para el dedo */
+.mv-body #sum{display:flex;flex-wrap:wrap;gap:8px}
+.mv-body #sum .chip{min-height:40px}
+.mv-body #sum select{width:100%;min-height:44px}
+.mv-lbl{font:700 .78rem var(--fb,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#4D5B72);margin:0}
+/* formulario de crear */
+.mv-form{display:flex;flex-direction:column;gap:12px}
+.mv-form label{display:flex;flex-direction:column;gap:6px;font:600 .9rem var(--fb,system-ui)}
+.mv-form select,.mv-form input[type="text"]{min-height:46px;font-size:16px}
+.mv-form .mv-chk{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:44px}
+.mv-form .mv-chk input{flex:none;width:22px;height:22px;min-height:0;margin:0}
+.mv-count{font-weight:400;color:var(--mut,#4D5B72);font-size:.8rem;align-self:flex-end;margin-top:-4px}
+
+/* ---- botón «Filtros» junto al buscador ---- */
+body.mv-on #p-hab .fbar #sum{display:none}
+.mv-fbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#DCE3EE);
+  background:var(--card,#fff);color:var(--ink,#0F1C30);font:700 .92rem var(--fb,system-ui);cursor:pointer}
+.mv-fbtn svg{width:20px;height:20px}
+.mv-fbtn b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:var(--acc,#1B4A8C);color:#fff;font-size:.75rem}
+.mv-fbtn b[hidden]{display:none}
+.mv-fbtn[hidden]{display:none}
+
+/* ---- aviso con Deshacer (snackbar) ---- */
+.mv-snack{position:fixed;z-index:50;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
+  bottom:calc(var(--mv-bar) + 88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 8px 8px 16px;
+  border-radius:14px;background:#14213A;color:#F3F6FA;font:500 .95rem/1.3 var(--fb,system-ui);box-shadow:0 16px 36px -12px rgba(5,14,32,.7);
+  transform:translateY(12px);opacity:0;pointer-events:none;transition:transform .22s,opacity .22s}
+.mv-snack.on{transform:none;opacity:1;pointer-events:auto}
+.mv-snack span{flex:1;min-width:0}
+.mv-snack button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:none;color:#FFD27A;font:800 .95rem var(--fb,system-ui);
+  letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
+.mv-snack button:focus-visible{outline:2px solid #FFD27A}
+/* con la barra abajo, el aviso de la app sube para no chocar */
+body.mv-on #toast{bottom:calc(var(--mv-bar) + 88px + env(safe-area-inset-bottom,0px))}
+
+@media (prefers-reduced-motion:reduce){.mv-sheet,.mv-scrim,.mv-snack,.mv-fab,.mv-tab .mv-pill{transition:none}}
+html[data-motion="reduce"] .mv-sheet,html[data-motion="reduce"] .mv-scrim,html[data-motion="reduce"] .mv-snack{transition:none}
