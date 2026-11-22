@@ -68,3 +68,9 @@ body.lxin #app{animation:lxdIn .8s cubic-bezier(.2,.8,.2,1) both}
 html[data-motion="reduce"] #login .lcard::before,html[data-motion="reduce"] #login .lcard::after,html[data-motion="reduce"] #login .lxf::before,
 html[data-fx="0"] #login .lcard::before,html[data-fx="0"] #login .lcard::after,html[data-fx="0"] #login .lxf::before{animation:none}
 @media(prefers-reduced-motion:reduce){#login .lcard::before,#login .lcard::after,#login .lxf::before{animation:none}}
+
+/* la invitación para unirse al hotel dentro de la tarjeta de cristal: fondo oscuro para que el texto blanco se lea */
+#login .lcard .syinv{background:rgba(4,12,28,.5);border-color:rgba(255,255,255,.18);border-left-color:var(--lxg);color:#fff}
+#login .lcard .syinv>b,#login .lcard .syinv .lp{color:#fff}
+#login .lcard .syinv .syinh{color:var(--lxg)}
+#login .lcard .syinv .lnkb{color:var(--lxg)}
