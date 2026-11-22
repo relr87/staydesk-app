@@ -1,0 +1,6 @@
+/* StayDesk · fondo por departamento (v28): cada departamento ve en el fondo animado solo los dibujos de su trabajo,
+   con un tono propio. La pantalla de entrada sigue con la mezcla de siempre. */
+html[data-dept="rec"] #app~.bgfx,html[data-dept="rec"] body>.bgfx{--bgc:#B7791F}
+html[data-dept="hk"] #app~.bgfx,html[data-dept="hk"] body>.bgfx{--bgc:#1F8F84}
+html[data-dept="ing"] #app~.bgfx,html[data-dept="ing"] body>.bgfx{--bgc:#C2552B}
+html[data-dept="ger"] #app~.bgfx,html[data-dept="ger"] body>.bgfx{--bgc:var(--acc)}
