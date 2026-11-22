@@ -44,6 +44,8 @@ create table public.sd_lf_notices (
   sent_at    timestamptz
 );
 create index sd_lf_notices_hotel on public.sd_lf_notices (hotel_id, created_at desc);
+create index sd_lf_notices_device on public.sd_lf_notices (device_id, created_at desc);
+create index sd_lf_notices_room   on public.sd_lf_notices (hotel_id, room, created_at desc);
 
 alter table public.sd_guest_contacts enable row level security;
 alter table public.sd_lf_notices     enable row level security;
@@ -108,6 +110,8 @@ begin
   if dv.id is null then return json_build_object('error', 'device'); end if;
   if p_room is null or length(trim(coalesce(p_item, ''))) = 0 then return json_build_object('error', 'invalid'); end if;
   -- límites: por hotel, por equipo y por habitación (que nadie pueda inundar de mensajes a un huésped)
+  -- candado por hotel: el conteo y el registro van juntos, así varios avisos al mismo tiempo no se saltan los límites
+  perform pg_advisory_xact_lock(hashtext('lf:' || dv.hotel_id::text));
   if (select count(*) from public.sd_lf_notices where hotel_id = dv.hotel_id and created_at > now() - interval '1 hour') >= 60
      or (select count(*) from public.sd_lf_notices where device_id = dv.id and created_at > now() - interval '1 hour') >= 20
      or (select count(*) from public.sd_lf_notices where hotel_id = dv.hotel_id and room = p_room and created_at > now() - interval '24 hours') >= 3 then

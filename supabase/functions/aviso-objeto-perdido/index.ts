@@ -21,14 +21,20 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 // la descripción la escribe el personal y va al huésped: sin enlaces, correos ni números de teléfono (evita usarla para estafas)
 function cleanItem(s: string) {
-  const t = s
-    .replace(/https?:\/\/\S+|www\.\S+/gi, '')
-    .replace(/\S+@\S+/g, '')
-    .replace(/\b[\w-]+\.(com|net|org|io|co|ly|me|app|xyz|info|biz|link|site|online|top|us)\b\S*/gi, '')
-    .replace(/\+?\d[\d\s().-]{6,}\d/g, '')
-    .replace(/[<>{}\[\]\\]/g, '')
-    .replace(/\s+/g, ' ').trim().slice(0, 80);
-  return t.length >= 3 ? t : 'un objeto personal';
+  // lista de lo permitido: letras, números, espacios y poca puntuación; se normaliza primero para que no pasen trucos
+  // como «pago[.]xyz», letras de ancho completo o caracteres invisibles, y se repite hasta que el texto ya no cambie
+  let t = s.normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+  for (let i = 0; i < 4; i++) {
+    const before = t;
+    t = t.replace(/[^\p{L}\p{N}\s,.'()-]/gu, ' ')               // fuera @ / : [ ] { } < > \\ y demás símbolos
+      .replace(/\b(https?|www)\b/gi, ' ')
+      .replace(/\S*[\p{L}\p{N}]\.\p{L}{2,}\S*/gu, ' ')              // cualquier cosa con forma de dominio pegada (palabra.palabra), que un celular volvería enlace
+      .replace(/(?:\d[\s().,-]*){7,}/g, ' ')                       // 7 o más dígitos: un teléfono
+      .replace(/\s+/g, ' ').trim();
+    if (t === before) break;
+  }
+  t = t.slice(0, 80).trim();
+  return /\p{L}{3,}/u.test(t) ? t : 'un objeto personal';
 }
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
