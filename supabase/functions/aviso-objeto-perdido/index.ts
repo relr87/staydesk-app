@@ -19,6 +19,17 @@ const CORS = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+// la descripción la escribe el personal y va al huésped: sin enlaces, correos ni números de teléfono (evita usarla para estafas)
+function cleanItem(s: string) {
+  const t = s
+    .replace(/https?:\/\/\S+|www\.\S+/gi, '')
+    .replace(/\S+@\S+/g, '')
+    .replace(/\b[\w-]+\.(com|net|org|io|co|ly|me|app|xyz|info|biz|link|site|online|top|us)\b\S*/gi, '')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, '')
+    .replace(/[<>{}\[\]\\]/g, '')
+    .replace(/\s+/g, ' ').trim().slice(0, 80);
+  return t.length >= 3 ? t : 'un objeto personal';
+}
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 async function sendEmail(to: string, guest: string, hotel: string, room: number, item: string) {
@@ -67,14 +78,15 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const b = await req.json().catch(() => null) as { device?: string; room?: number; item?: string; day?: string } | null;
-  const room = Number(b?.room), item = String(b?.item ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
-  if (!b?.device || !Number.isInteger(room) || room < 1 || item.length < 2) return json({ error: 'invalid' }, 400);
+  const room = Number(b?.room), raw = String(b?.item ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!b?.device || !Number.isInteger(room) || room < 1 || raw.length < 2) return json({ error: 'invalid' }, 400);
+  const item = cleanItem(raw);
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.day ?? '')) ? b.day : null;
 
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const { data: q, error } = await sb.rpc('sd_lf_queue', { p_device: b.device, p_room: room, p_item: item, p_day: day });
   if (error) return json({ error: 'server' }, 500);
-  if (q?.error) return json({ error: q.error }, q.error === 'device' ? 401 : 400);
+  if (q?.error) return json(q.error === 'rate' ? { status: 'error', reason: 'ya se enviaron varios avisos a esta habitación hoy' } : { error: q.error }, q.error === 'device' ? 401 : q.error === 'rate' ? 200 : 400);
   if (q.status === 'sin_contacto') return json({ status: 'sin_contacto' });
 
   const hotel = q.hotel || 'StayDesk';

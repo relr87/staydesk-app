@@ -11,6 +11,9 @@
 --      (Resend) o el SMS (Twilio, cuando esté activo) y anota el resultado con sd_lf_mark.
 -- A la app solo le vuelve «enviado», «sin contacto» o «error»; nunca el correo ni el teléfono.
 --
+-- Límite conocido: el servidor no sabe qué puesto usa cada equipo (eso llega con los roles de equipo). Cualquier equipo
+-- vinculado puede guardar un contacto; leerlo solo dice si hay correo/teléfono, sin datos del huésped.
+--
 -- El contacto NO se borra en el check-out (el objeto casi siempre aparece al limpiar después de la salida): se reemplaza
 -- en el siguiente check-in de la habitación y no se usa si tiene más de 30 días.
 
@@ -80,18 +83,19 @@ begin
   exception when check_violation then
     return json_build_object('error', 'invalid', 'reason', 'correo o teléfono con formato inválido');
   end;
-  return json_build_object('ok', true, 'email', public.sd_mask_email(e), 'phone', public.sd_mask_phone(ph));
+  return json_build_object('ok', true, 'has_email', e is not null, 'has_phone', ph is not null);
 end $$;
 
 create or replace function public.sd_guest_contact_get(p_device text, p_room integer)
 returns json language plpgsql stable security definer set search_path to 'public', 'extensions' as $$
 declare dv public.sd_devices; c public.sd_guest_contacts;
 begin
+  -- el servidor no sabe qué puesto usa cada equipo: por eso esta lectura no devuelve nada que identifique al huésped
   select * into dv from public.sd_dev(p_device);
   if dv.id is null then return json_build_object('error', 'device'); end if;
   select * into c from public.sd_guest_contacts where hotel_id = dv.hotel_id and room = p_room;
   if c.room is null then return json_build_object('ok', true, 'none', true); end if;
-  return json_build_object('ok', true, 'guest', c.guest, 'email', public.sd_mask_email(c.email), 'phone', public.sd_mask_phone(c.phone),
+  return json_build_object('ok', true, 'has_email', c.email is not null, 'has_phone', c.phone is not null,
                            'sms_ok', c.sms_ok, 'updated_at', c.updated_at, 'old', c.updated_at < now() - interval '30 days');
 end $$;
 
@@ -103,7 +107,10 @@ begin
   select * into dv from public.sd_dev(p_device);
   if dv.id is null then return json_build_object('error', 'device'); end if;
   if p_room is null or length(trim(coalesce(p_item, ''))) = 0 then return json_build_object('error', 'invalid'); end if;
-  if (select count(*) from public.sd_lf_notices where hotel_id = dv.hotel_id and created_at > now() - interval '1 hour') >= 60 then
+  -- límites: por hotel, por equipo y por habitación (que nadie pueda inundar de mensajes a un huésped)
+  if (select count(*) from public.sd_lf_notices where hotel_id = dv.hotel_id and created_at > now() - interval '1 hour') >= 60
+     or (select count(*) from public.sd_lf_notices where device_id = dv.id and created_at > now() - interval '1 hour') >= 20
+     or (select count(*) from public.sd_lf_notices where hotel_id = dv.hotel_id and room = p_room and created_at > now() - interval '24 hours') >= 3 then
     return json_build_object('error', 'rate');
   end if;
   select * into c from public.sd_guest_contacts

@@ -86,8 +86,8 @@
       const c = D.getElementById('gx-cur'); if (!c) return;
       if (!r || r.error) { c.textContent = T('No pude leer el contacto guardado.', 'Could not read the saved contact.'); return; }
       if (r.none) { c.textContent = T('Sin contacto guardado: no se podrá avisar al huésped.', 'No contact saved: the guest cannot be notified.'); return; }
-      const parts = [r.email, r.phone && (r.phone + (r.sms_ok ? T(' (acepta SMS)', ' (accepts texts)') : ''))].filter(Boolean).join(' · ');
-      c.textContent = T('Guardado: ', 'Saved: ') + parts + (r.guest ? ' · ' + r.guest : '') + (r.old ? T(' · tiene más de 30 días: ya no se usa', ' · older than 30 days: no longer used') : '');
+      const parts = [r.has_email && T('correo ✓', 'email ✓'), r.has_phone && (T('teléfono ✓', 'phone ✓') + (r.sms_ok ? T(' (acepta SMS)', ' (accepts texts)') : ''))].filter(Boolean).join(' · ');
+      c.textContent = T('Contacto guardado: ', 'Contact saved: ') + parts + (r.old ? T(' · tiene más de 30 días: ya no se usa', ' · older than 30 days: no longer used') : '') + T('. Por privacidad no se muestra; para cambiarlo, escribe el nuevo y guarda.', '. Hidden for privacy; to change it, type the new one and save.');
     }).catch(() => { const c = D.getElementById('gx-cur'); if (c) c.textContent = T('Sin conexión con el servidor.', 'No connection to the server.'); });
   }
   D.addEventListener('input', e => {
