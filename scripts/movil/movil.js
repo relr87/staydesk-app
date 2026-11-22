@@ -128,11 +128,13 @@
   }
 
   /* ---------- crear una orden (FAB) ---------- */
-  const wantFab = () => on && !sheet && typeof addTicket === 'function';
+  /* el «+» solo para los puestos que ya pueden crear órdenes en la app: los que ven Habitaciones (ventana de la habitación) o Ingeniería */
+  const canCreate = () => { const a = allowed(); return a.includes('t-hab') || a.includes('t-eng'); };
+  const wantFab = () => on && !sheet && typeof addTicket === 'function' && canCreate();
   function openCreate() {
     const R = (typeof rooms !== 'undefined' ? rooms : []).slice().sort((a, b) => a.id - b.id), I = typeof ISS !== 'undefined' ? ISS : ['Otro'];
     const f = D.createElement('form'); f.className = 'mv-form'; f.noValidate = true;
-    f.innerHTML = `<label>${T('Habitación', 'Room')}<select id="mv-room" required><option value="">${T('Elige la habitación', 'Choose the room')}</option>${R.map(r => `<option value="${h(r.id)}">${h(r.id)}${r.guest ? ' · ' + h(r.guest) : ''}</option>`).join('')}</select></label>
+    f.innerHTML = `<label>${T('Habitación', 'Room')}<select id="mv-room" required><option value="">${T('Elige la habitación', 'Choose the room')}</option>${R.map(r => `<option value="${h(r.id)}">${h(r.id)}</option>`).join('')}</select></label>
       <label>${T('Problema', 'Problem')}<select id="mv-iss">${I.map(x => `<option>${h(x)}</option>`).join('')}</select></label>
       <label>${T('Detalle (opcional)', 'Details (optional)')}<input type="text" id="mv-det" maxlength="500" autocomplete="off" placeholder="${T('Ej.: el aire no enfría', 'E.g. the A/C is not cooling')}"></label><span class="mv-count" id="mv-cnt">0/500</span>
       <label class="mv-chk"><input type="checkbox" id="mv-oos"> ${T('Fuera de servicio (no se puede vender)', 'Out of order (cannot be sold)')}</label>
@@ -151,14 +153,19 @@
     const room = +f.querySelector('#mv-room').value, iss = f.querySelector('#mv-iss').value, oos = f.querySelector('#mv-oos').checked, det = f.querySelector('#mv-det').value.trim().slice(0, 500);
     const err = f.querySelector('#mv-err');
     if (!room) { err.textContent = T('Elige la habitación.', 'Choose the room.'); f.querySelector('#mv-room').focus(); return; }
+    if (!canCreate()) { closeSheet(); return; }
     const r = rooms.find(x => x.id === room); if (!r) { err.textContent = T('Esa habitación no existe.', 'That room does not exist.'); return; }
+    /* las mismas reglas que la ventana de la habitación */
+    if (iss === 'Otro' && det.length < 3) { err.textContent = T('Describe el problema en «Detalle» para el motivo «Otro».', 'Describe the problem in "Details" for the reason "Other".'); f.querySelector('#mv-det').focus(); return; }
+    const out = oos && r.status !== 'ocupada', arr = typeof arrOf === 'function' ? arrOf(r) : null, pre = arr ? arr.pre : undefined;
     const before = JSON.stringify(r), ids = new Set(tickets.map(t => t.id));
-    quiet(() => addTicket(room, iss, oos, { det }));
+    quiet(() => { addTicket(room, iss, out, { det }); if (out && arr && typeof reassign === 'function') reassign(arrivals.indexOf(arr)); });
     const t = tickets.find(x => !ids.has(x.id));
     closeSheet();
     showSnack(T(`Orden creada para la ${room}.`, `Order created for room ${room}.`), () => {
       const i = t ? tickets.indexOf(t) : -1; if (i >= 0) tickets.splice(i, 1);
       restoreRoom(r, before);
+      if (arr && arr.pre !== pre) arr.pre = pre;   /* si se reasignó la llegada, vuelve a su habitación */
       quiet(() => all());
       showSnack(T('Orden eliminada.', 'Order removed.'));
     });
