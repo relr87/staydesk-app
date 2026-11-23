@@ -1,0 +1,21 @@
+{
+  "name": "staydesk-iphone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "StayDesk para iPhone: la app web de deploy/ dentro de una app nativa (Capacitor).",
+  "scripts": {
+    "www": "node scripts/copiar-www.mjs",
+    "sync": "npm run www && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.10",
+    "@capacitor/ios": "7.6.10",
+    "@capacitor/splash-screen": "7.0.5",
+    "@capacitor/status-bar": "7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.10"
+  }
+}
