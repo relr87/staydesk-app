@@ -1,0 +1,11 @@
+/* StayDesk · roles de equipo, pedidos del huésped e informe del piloto (v31) */
+/* equipo de Housekeeping o Ingeniería: sin contactos de huéspedes, invitaciones ni datos para huéspedes */
+html.sd-op #gx,html.sd-op #hq-rm,html.sd-op #hq-lx,html.sd-op [data-gc-lnk],html.sd-op [data-sycode],html.sd-op .op-rl{display:none!important}
+.op-rl{display:grid;gap:4px;margin:6px 0 8px;font-size:13px;color:var(--mut,#56657A)}
+.op-rl select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#DCE3EE);background:var(--card,#fff);color:var(--ink,#0F1C30)}
+.op-rl small{font-size:12px}
+.op-tag{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(27,74,140,.1);font-size:12px;font-weight:600}
+.op-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;padding:10px 12px;border-radius:12px;background:rgba(247,148,29,.12);border:1px solid rgba(247,148,29,.35);font-size:14px}
+.op-acts span{flex:1 1 auto}
+.op-lco{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:rgba(247,148,29,.12);font-size:14px}
+.op-up{color:#1E7B46;font-weight:600}.op-dn{color:#B4232A;font-weight:600}

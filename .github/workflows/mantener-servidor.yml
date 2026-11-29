@@ -1,0 +1,29 @@
+# StayDesk · mantener despierto el servidor del hotel (Supabase).
+# En el plan gratis, Supabase pausa la base de datos después de unos días sin uso; mientras está pausada no funciona
+# la sincronización entre equipos ni el chat de huéspedes. Esta tarea le hace una consulta de solo lectura cada 2 días.
+# Usa la clave publicable (la misma que ya va dentro de la app): no hace falta ningún secreto.
+name: Mantener despierto el servidor
+on:
+  schedule:
+    - cron: '17 13 */2 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar el servidor
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+              'https://jamailgolmlcyblzduqe.supabase.co/rest/v1/rpc/sd_hotel_info_get' \
+              -H 'apikey: sb_publishable_jUpCz5dHJuF5DdscvZpbgA_y0N_rp7m' \
+              -H 'Content-Type: application/json' \
+              -d '{"p_hotel":"5d5d0000-0000-4000-8000-000000000001"}')
+            echo "respuesta: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::El servidor no respondió: puede estar pausado. Reactívalo en supabase.com (proyecto staydesk-data)."
+          exit 1
