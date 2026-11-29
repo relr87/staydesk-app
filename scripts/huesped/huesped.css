@@ -1,0 +1,31 @@
+/* StayDesk · el huésped entra por su propio lado (v30) */
+/* la entrada del personal ya no ofrece el chat del huésped */
+#who .lgst{display:none!important}
+.hq-room{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(27,74,140,.08);color:var(--ink,#0F1C30);font-size:15px}
+.hq-room b{font-size:22px;letter-spacing:-.01em}
+.hq-sec{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#DCE3EE)}
+.hq-sec h3{margin:4px 0 0;font-size:16px}
+.hq-qrrow{display:flex;gap:14px;align-items:center}
+.hq-qr{flex:none;width:132px;height:132px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line,#DCE3EE)}
+.hq-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.hq-form label{display:grid;gap:4px;font-size:13px;color:var(--mut,#56657A)}
+.hq-big{display:flex;justify-content:center;margin:6px 0 10px}
+.hq-big svg{border-radius:12px;box-shadow:0 0 0 1px var(--line,#DCE3EE);max-width:100%;height:auto}
+.hq-opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.hq-info{display:grid;gap:0}
+.hq-ir{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#DCE3EE);font-size:15px}
+.hq-ir span{color:var(--mut,#56657A)}
+.hq-ir b{text-align:right;word-break:break-word}
+#mdl .panel.hq-wide{width:min(980px,96vw)}
+.hq-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.hq-card{break-inside:avoid;page-break-inside:avoid;border:1px solid #C9D3E1;border-radius:14px;padding:16px;text-align:center;background:#fff;color:#0F1C30}
+.hq-hn{font-weight:700;font-size:15px;color:#0A1F3D}
+.hq-rm{margin:4px 0 8px;font-size:13px}.hq-rm b{font-size:28px;color:#0A1F3D}
+.hq-cq svg{width:170px;height:170px;max-width:100%}
+.hq-card p{margin:8px 0 4px;font-size:14px}.hq-card small{font-size:11px;color:#56657A}
+@media print{
+  #mdl .panel.hq-wide{width:100%}
+  .hq-sheet{grid-template-columns:1fr 1fr;gap:8mm;margin:0}
+  .hq-card{border-radius:5mm;padding:6mm;font-family:system-ui,Arial,sans-serif}
+  .hq-cq svg{width:50mm;height:50mm}
+}
