@@ -205,7 +205,7 @@
       clearTimeout(t); j = await r.json().catch(() => null);
     } catch (_) { j = null; }
     if (j && j.status === 'enviado') { say(T(`Le mandamos al huésped de la ${room} el enlace a su chat.`, `We sent the guest in room ${room} the link to their chat.`)); note(`Enlace del chat enviado al huésped de la ${room}.`); }
-    else if (j && j.status === 'sin_contacto') { if (!auto) say(T(`La ${room} no tiene correo guardado. Guárdelo en «Contacto para avisos» o muéstrele el QR.`, `Room ${room} has no email saved. Save it in «Contact for notices» or show the QR.`), true); }
+    else if (j && j.status === 'sin_contacto') { if (!auto) say(T(`La ${room} no tiene correo guardado hoy. Guárdelo en «Contacto para avisos» y vuelva a enviar, o muéstrele el QR.`, `Room ${room} has no email saved today. Save it in «Contact for notices» and send again, or show the QR.`), true); }
     else if (!auto || j) say(T(`No se pudo mandar el enlace a la ${room}: ${(j && j.reason) || 'sin conexión con el servidor'}.`, `Could not send the link to room ${room}: ${(j && j.reason) || 'no connection to the server'}.`), true);
   }
 

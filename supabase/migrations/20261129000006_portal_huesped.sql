@@ -74,9 +74,10 @@ begin
      or (select count(*) from public.sd_welcome_notices where hotel_id = dv.hotel_id and room = p_room and created_at > now() - interval '24 hours') >= 3 then
     return json_build_object('error', 'rate');
   end if;
-  -- solo un contacto recién guardado (el del check-in de hoy), no el de un huésped anterior
+  -- solo el contacto guardado en el check-in de hoy: el servidor no sabe cuándo cambia el huésped de una habitación,
+  -- así que un contacto de más de 6 horas puede ser del huésped anterior y no se usa (para eso está el QR)
   select * into c from public.sd_guest_contacts
-   where hotel_id = dv.hotel_id and room = p_room and updated_at > now() - interval '2 days';
+   where hotel_id = dv.hotel_id and room = p_room and updated_at > now() - interval '6 hours';
   insert into public.sd_welcome_notices (hotel_id, room, status, device_id)
        values (dv.hotel_id, p_room, case when c.room is null then 'sin_contacto' else 'pendiente' end, dv.id)
     returning id into nid;
