@@ -7,7 +7,9 @@
   function okOf(inp){const v=(inp.value||'').trim();if(inp.id==='pin'){const L=+inp.maxLength>0?+inp.maxLength:4;return v.length>=Math.min(4,L)}return v.length>=2}
   function wire(form){
     const inp=form.querySelector('#uid,#pin');if(!inp||form.dataset.lx)return;form.dataset.lx='1';
+    const had=document.activeElement===inp||inp.id==='pin';   /* mover el campo le quita el cursor: se le devuelve (el PIN siempre lo recibe) */
     const f=document.createElement('span');f.className='lxf'+(inp.id==='pin'?' lxpin':'');inp.parentNode.insertBefore(f,inp);f.appendChild(inp);
+    if(had&&!document.getElementById('login').hidden)try{inp.focus({preventScroll:true})}catch(_){}
     const ck=document.createElement('span');ck.className='lxck';ck.setAttribute('aria-hidden','true');ck.textContent='✓';f.appendChild(ck);
     const sync=()=>{const o=okOf(inp);f.classList.toggle('ok',o);form.classList.toggle('lxok',o)};
     inp.addEventListener('input',sync);sync()}
