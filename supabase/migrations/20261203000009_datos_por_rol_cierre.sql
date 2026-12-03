@@ -23,22 +23,25 @@ $$;
 
 -- las funciones viejas: rechazan equipos de operación; sd_push2: el nombre del huésped del chat lo conserva el servidor
 do $$
-declare d text; chk constant text := 'if dv.id is null then return json_build_object(''error'', ''device''); end if;';
+declare d text; n text; chk constant text := 'if dv.id is null then return json_build_object(''error'', ''device''); end if;';
 begin
   d := pg_get_functiondef('public.sd_pull(text,bigint)'::regprocedure);
   if position('''role''' in d) = 0 then
-    d := replace(d, chk, chk || E'\n  if dv.role <> ''gestion'' then return json_build_object(''error'', ''role''); end if;');
-    execute d;
+    n := replace(d, chk, chk || E'\n  if dv.role is distinct from ''gestion'' then return json_build_object(''error'', ''role''); end if;');
+    if n = d then raise exception 'no se pudo agregar el control de rol'; end if;
+    execute n;
   end if;
   d := pg_get_functiondef('public.sd_push(text,text,jsonb)'::regprocedure);
   if position('''role''' in d) = 0 then
-    d := replace(d, chk, chk || E'\n  if dv.role <> ''gestion'' then return json_build_object(''error'', ''role''); end if;');
-    execute d;
+    n := replace(d, chk, chk || E'\n  if dv.role is distinct from ''gestion'' then return json_build_object(''error'', ''role''); end if;');
+    if n = d then raise exception 'no se pudo agregar el control de rol'; end if;
+    execute n;
   end if;
   d := pg_get_functiondef('public.sd_push2(text,text,jsonb)'::regprocedure);
   if position('k like ''gc:%'' and jsonb_typeof(d)' in d) = 0 then
-    d := replace(d, E'    if del and k like ''gc:%'' then',
+    n := replace(d, E'    if del and k like ''gc:%'' then',
       E'    if op and k like ''gc:%'' and jsonb_typeof(d) = ''object'' then\n      d := (d - ''g'') || coalesce(jsonb_strip_nulls(jsonb_build_object(''g'', cur.data -> ''g'')), ''{}''::jsonb);\n    end if;\n    if del and k like ''gc:%'' then');
-    execute d;
+    if n = d then raise exception 'no se pudo agregar el control del chat'; end if;
+    execute n;
   end if;
 end $$;
