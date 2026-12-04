@@ -88,3 +88,8 @@ body.mv-on #toast{bottom:calc(var(--mv-bar) + 88px + env(safe-area-inset-bottom,
 
 @media (prefers-reduced-motion:reduce){.mv-sheet,.mv-scrim,.mv-snack,.mv-fab,.mv-tab .mv-pill{transition:none}}
 html[data-motion="reduce"] .mv-sheet,html[data-motion="reduce"] .mv-scrim,html[data-motion="reduce"] .mv-snack{transition:none}
+/* con una ventana abierta (formulario, habitación, objeto perdido…) la barra de abajo, el botón + y el chat se esconden,
+   y los avisos suben arriba: así nada tapa «Guardar» al final del formulario */
+body.mv-on:has(#mdl:not([hidden])) .mv-tabs,body.mv-on:has(#mdl:not([hidden])) .mv-fab,body.mv-on:has(#mdl:not([hidden])) .gwb{display:none!important}
+body.mv-on:has(#mdl:not([hidden])) .mv-snack,body.mv-on:has(#mdl:not([hidden])) #toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto}
+body.mv-on #mdl .panel{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:24px}
