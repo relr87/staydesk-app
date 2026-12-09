@@ -1,0 +1,61 @@
+/* StayDesk · pantalla de entrada del personal, versión sobria (v33)
+   Solo cambia el aspecto de #login (no el portal del huésped #gp): fondo limpio, tarjeta clara con botón naranja,
+   el hotel como protagonista y un pie de página serio. La lógica del ID y del PIN es la misma. */
+
+/* 1. fondo sereno: sin rayos, siluetas ni tarjeta con lector */
+#login .flowfx,#login .bgfx,#login #kc{display:none!important}
+#login{background:radial-gradient(1100px 680px at 12% -8%,rgba(46,98,170,.55),rgba(46,98,170,0) 62%),
+  radial-gradient(900px 600px at 105% 110%,rgba(247,148,29,.10),rgba(247,148,29,0) 60%),
+  linear-gradient(165deg,#0C2547 0%,#081A33 100%)!important}
+#login .lbrand .logo{box-shadow:0 10px 24px -10px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)!important}
+
+/* 4. el hotel como protagonista (lo arma entrada.js en lugar del lema) */
+#login .lhero>h1,#login .lhero>p,#login .lhero>.lprop{display:none!important}
+#login .en-hotel{display:grid;gap:10px;margin-top:22px;max-width:520px}
+#login .en-hotel .en-hi{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em;color:#C9D6EA}
+#login .en-hotel h1{margin:0;font-size:clamp(30px,4.2vw,46px);line-height:1.06;letter-spacing:-.02em;color:#fff;font-weight:700}
+#login .en-hotel .en-addr{margin:0;font-size:17px;color:#C9D6EA}
+#login .en-hotel .en-date{margin:2px 0 0;font-size:15px;color:#AFC0DA}
+#login .en-st{display:inline-flex;align-items:center;gap:8px;justify-self:start;margin-top:8px;padding:7px 14px;border-radius:999px;
+  font-size:14px;font-weight:600;color:#E6EEF9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+#login .en-st i{width:9px;height:9px;border-radius:50%;background:#9AA9BF;box-shadow:0 0 0 3px rgba(154,169,191,.2)}
+#login .en-st.on i{background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.22)}
+#login .en-demo{justify-self:start;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#FFD3A1;
+  padding:4px 10px;border-radius:6px;background:rgba(247,148,29,.14);border:1px solid rgba(247,148,29,.35)}
+
+/* 2. tarjeta clara y botón «Entrar» naranja; sin la luz que recorre el borde ni la rayita dorada */
+#login .lcard{background:#fff!important;color:#0F1C30!important;border:1px solid rgba(255,255,255,.7)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 1px 2px rgba(4,12,28,.18),0 30px 70px -24px rgba(0,0,0,.6)!important}
+#login .lcard::before,#login .lcard::after,#login .lxf::before{display:none!important;animation:none!important}
+#login .lcard .lp{color:#0F1C30!important;font-size:16px!important;font-weight:650!important}
+#login .lcard .lxf input,#login .lcard #uid,#login .lcard #pin{background:#F4F6FA!important;color:#0F1C30!important;
+  border:1.5px solid #C9D3E1!important;border-radius:12px!important;font-size:17px!important;box-shadow:none!important}
+#login .lcard .lxf input::placeholder,#login .lcard #uid::placeholder,#login .lcard #pin::placeholder{color:#7A889C!important}
+#login .lcard .lxf input:focus,#login .lcard #uid:focus,#login .lcard #pin:focus{border-color:#1B4A8C!important;background:#fff!important;
+  box-shadow:0 0 0 4px rgba(27,74,140,.16)!important;outline:none!important}
+#login .lcard .lxck{background:#1E9E62!important;color:#fff!important}
+#login .lcard form .lbtn,#login .lcard form.lxok .lbtn{background:#F7941D!important;color:#0A1F3D!important;font-weight:700!important;
+  border:0!important;box-shadow:0 8px 18px -8px rgba(247,148,29,.75)!important;opacity:1!important}
+#login .lcard form .lbtn:hover{background:#FFA43A!important}
+#login .lcard form .lbtn:focus-visible{outline:3px solid #1B4A8C!important;outline-offset:2px}
+#login .lcard .lerr{color:#B4232A!important;font-weight:600}
+#login .lcard .hint{color:#56657A!important}
+
+/* 3. fuera de la tarjeta lo que no es para el personal: el QR grande y «Configurar mi hotel» (pasa al pie) */
+#login .lcard .lqr{display:none!important}
+#login .lcard .llinks:has([data-hpw]){display:none!important}
+#login .lcard .llinks button,#login .lcard .lnkb{color:#1B4A8C!important;font-weight:600!important}
+#login .lcard .llinks button:hover{text-decoration:underline}
+
+/* 5. pie de página serio y letra legible */
+#login .lcard .lfoot{color:#56657A!important;font-size:13px!important;border-top:1px solid #E4E9F1!important;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+#login .lcard .lfoot a,#login .lcard .lfoot button{color:#1B4A8C;font:inherit;font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+#login .lcard .lfoot a:hover,#login .lcard .lfoot button:hover{text-decoration:underline}
+#login .ltools .lpal{display:none}
+@media (max-width:760px){
+  #login .en-hotel{margin-top:14px;gap:6px}
+  #login .en-hotel h1{font-size:30px}
+  #login .en-hotel .en-addr{font-size:15px}
+}
+#login .lgreet{display:none!important}
