@@ -1,0 +1,23 @@
+/* StayDesk · pantalla de entrada: los equipos de la app en lugar de la tarjeta con el lector (v33) */
+#login #kc{display:none!important}
+#login .eq{display:grid;gap:10px;margin-top:22px;max-width:460px}
+#login .eq-i{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateY(8px);animation:eqIn .5s ease forwards}
+#login .eq-i:nth-child(2){animation-delay:.12s}#login .eq-i:nth-child(3){animation-delay:.24s}
+#login .eq-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(160deg,#FFD684,#E08F1C);color:#0A1F3D;box-shadow:0 6px 14px -6px rgba(247,148,29,.7)}
+#login .eq-ic svg{width:24px;height:24px}
+#login .eq-t{display:grid;gap:2px;min-width:0}
+#login .eq-t b{font-size:16px;color:#fff;letter-spacing:.01em}
+#login .eq-t span{font-size:14px;line-height:1.35;color:#C9D6EA}
+@keyframes eqIn{to{opacity:1;transform:none}}
+html[data-motion="reduce"] #login .eq-i,html[data-fx="0"] #login .eq-i{animation:none;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#login .eq-i{animation:none;opacity:1;transform:none}}
+@media (max-width:760px){
+  #login .eq{grid-template-columns:repeat(3,1fr);margin-top:14px;gap:8px;max-width:none}
+  #login .eq-i{flex-direction:column;gap:6px;padding:10px 6px;text-align:center;border-radius:14px}
+  #login .eq-ic{width:36px;height:36px;border-radius:10px}#login .eq-ic svg{width:20px;height:20px}
+  #login .eq-t b{font-size:13px}#login .eq-t span{display:none}
+}
