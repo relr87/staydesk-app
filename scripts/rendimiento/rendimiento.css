@@ -1,0 +1,10 @@
+/* StayDesk · rendimiento (v34): con una ventana abierta el fondo animado se detiene; en el celular no hay líneas de luz */
+html[data-mdl="1"] .bgfx,html[data-mdl="1"] .bgfx *{animation-play-state:paused!important}
+body.mv-on #flow-app,body.mv-on #flow-app-top{display:none!important}
+/* abrir una ventana: aparece suave y rápido (en lugar de la vuelta de carta en 3D) */
+@keyframes rdIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rdBg{from{opacity:0}to{opacity:1}}
+#mdl.rd-in{animation:rdBg .16s ease-out}
+#mdl.rd-in .panel{animation:rdIn .18s cubic-bezier(.2,.8,.2,1)}
+html[data-motion="reduce"] #mdl.rd-in,html[data-motion="reduce"] #mdl.rd-in .panel{animation:none}
+@media (prefers-reduced-motion:reduce){#mdl.rd-in,#mdl.rd-in .panel{animation:none}}
