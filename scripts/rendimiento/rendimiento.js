@@ -18,6 +18,17 @@
     sync();
   }
   new MutationObserver(hook).observe(D.body, { childList: true }); hook();
+  /* dentro de la app el fondo se queda QUIETO (se ve el de cada departamento, pero sin moverse ni líneas de luz:
+     es lo que más gastaba); en la pantalla de entrada sigue animado. Si la persona lo enciende en «Colores y fondo», se respeta. */
+  function bgApply() {
+    let pref = null; try { pref = localStorage.getItem('staydesk.bg'); } catch (_) {}
+    const app = D.getElementById('app'), inApp = !!app && !app.hidden;
+    if (inApp && pref !== '1') H.dataset.quieto = '1'; else delete H.dataset.quieto;
+  }
+  bgApply();
+  const appEl = D.getElementById('app');
+  if (appEl) new MutationObserver(bgApply).observe(appEl, { attributes: true, attributeFilter: ['hidden'] });
+  D.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-bgt]')) setTimeout(() => { try { localStorage.setItem('staydesk.bg', H.dataset.bg === '0' ? '0' : '1'); } catch (_) {} bgApply(); }, 0); });
   /* sin la vuelta de carta al abrir ni al cerrar la ventana de una habitación */
   if (typeof window.rmFx === 'function') window.rmFx = function () { try { RMF = null; } catch (_) {} };
   if (typeof window.rmFxBack === 'function') window.rmFxBack = function () { try { RMF = null; } catch (_) {} };
