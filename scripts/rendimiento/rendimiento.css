@@ -8,3 +8,5 @@ body.mv-on #flow-app,body.mv-on #flow-app-top{display:none!important}
 #mdl.rd-in .panel{animation:rdIn .18s cubic-bezier(.2,.8,.2,1)}
 html[data-motion="reduce"] #mdl.rd-in,html[data-motion="reduce"] #mdl.rd-in .panel{animation:none}
 @media (prefers-reduced-motion:reduce){#mdl.rd-in,#mdl.rd-in .panel{animation:none}}
+html[data-quieto="1"] .bgfx,html[data-quieto="1"] .bgfx *{animation-play-state:paused!important}
+html[data-quieto="1"] #flow-app,html[data-quieto="1"] #flow-app-top{display:none!important}
