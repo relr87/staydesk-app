@@ -1,0 +1,4 @@
+/* StayDesk siempre en modo claro (v36): sin modo oscuro y sin el botón 🌓 para cambiarlo.
+   La app ya no sigue el modo oscuro del celular o la computadora. Las paletas de colores (🎨) siguen igual. */
+:root{color-scheme:light}
+[data-thm]{display:none!important}
