@@ -1,0 +1,36 @@
+/* StayDesk en el celular: encabezado compacto y Chat Guest redondo (v35).
+   Solo actúa con la versión para celular encendida (body.mv-on: pantallas de hasta 760 px con alguien adentro).
+   Antes el encabezado ocupaba casi media pantalla (339 px en un celular de 375 × 812); ahora, unos 200 px.
+   Nada se quita: «Mi perfil» y «Terminar turno» siguen a la vista, en la misma línea que el nombre. */
+body.mv-on header.cristal{padding:10px 12px}
+body.mv-on .top-bar.cr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand clock" "dock dock" "who who" "feed occ";gap:8px 10px}
+
+/* marca y hora en la primera línea; la esfera de vidrio del reloj no cabe */
+body.mv-on .cr .cror{display:none}
+body.mv-on .cr>.dte{justify-self:end;text-align:right}
+body.mv-on .cr .dte .clock{font-size:1.15rem}
+body.mv-on .cr .dte #dte{font-size:.72rem}
+body.mv-on .cr .brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* En vivo, idioma, tema, ayuda, guardado, sonido y campana: una sola línea que se desliza */
+body.mv-on .cr>.live{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:18px;
+  -webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+body.mv-on .cr>.live::-webkit-scrollbar{display:none}
+body.mv-on .cr>.live>*{flex:0 0 auto}
+
+/* quién está de turno: nombre a la izquierda, botones a la derecha, en una línea */
+body.mv-on .cr>#me{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0}
+body.mv-on .cr>#me .crnm{flex:1 1 auto;min-width:0}
+body.mv-on .cr>#me .crnm b,body.mv-on .cr>#me .crnm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mv-on .cr>#me .crbt{display:flex;flex:0 0 auto;gap:6px;margin:0}
+body.mv-on .cr>#me .crbt .btn{min-height:40px;padding:6px 11px;font-size:.82rem;white-space:nowrap}
+
+/* novedades en una línea, con la ocupación al lado */
+body.mv-on .cr>.croc{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+body.mv-on #feed{min-height:0;padding:6px 10px}
+body.mv-on #ft{-webkit-line-clamp:1}
+
+/* Chat Guest: botón redondo (ícono y número), para no tapar los números del panel. El nombre sigue para lectores de pantalla. */
+body.mv-on .gwb{width:54px;height:54px;min-height:54px;padding:0;justify-content:center;border-radius:50%}
+body.mv-on .gwb>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.mv-on .gwb .gwn{position:absolute;top:-4px;right:-4px;margin:0}
